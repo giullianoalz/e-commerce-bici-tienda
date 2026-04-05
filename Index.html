@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --azul-caribe: #0A2540;
+        --azul-mar: #1A5F7A;
+        --naranja-atardecer: #C85A1E;
+        --arena-guajira: #D4B896;
+        --arena-claro: #EDE5D8;
+        --blanco: #FAF9F7;
+        --texto: #1C1C1C;
+        --gris-suave: #F4F2EE;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        background-color: var(--blanco);
+        font-family: 'Montserrat', sans-serif;
+        color: var(--texto);
+        overflow-x: hidden;
+      }
+
+      .navbar {
+        background: var(--blanco);
+        border-bottom: 1px solid rgba(0,0,0,0.07);
+        padding: 18px 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        transition: box-shadow 0.3s;
+      }
+      .navbar.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+
+      .navbar-brand-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .navbar-logo { height: 84px; width: auto; }
+      @media screen and (max-width: 768px) { .navbar-logo { height: 55px; } }
+
+      .hero {
+        position: relative;
+        height: 85vh;
+        min-height: 500px;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+      }
+
+      .hero-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 1.8s ease-in-out;
+      }
+
+      .hero-slide.active { opacity: 1; }
+
+      .hero-slide-1 {
+        background: linear-gradient(160deg, var(--azul-caribe) 0%, #0D3D5E 35%, #1A5F7A 60%, #C85A1E 100%);
+      }
+
+      .hero-slide-2 {
+        background-image: url('https://images.unsplash.com/photo-1541625602330-2277a4c46182?q=80&w=2070&auto=format&fit=crop');
+      }
+
+      .hero-slide-2::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 60%, transparent 100%);
+      }
+
+      .hero-dots {
+        position: absolute;
+        bottom: 20px;
+        right: 30px;
+        display: flex;
+        gap: 8px;
+        z-index: 10;
+      }
+
+      .hero-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.4);
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+        padding: 0;
+      }
+
+      .hero-dot.active { background: white; transform: scale(1.2); }
+
+      .hero-waves {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 120px;
+        opacity: 0.15;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        padding-bottom: 70px;
+        color: white;
+      }
+
+      .hero-eyebrow {
+        font-family: 'Cormorant Garamond', serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        letter-spacing: 0.1em;
+        color: var(--arena-guajira);
+        margin-bottom: 12px;
+        display: block;
+        animation: fadeUp 0.8s ease both;
+      }
+
+      .hero-title {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: clamp(3rem, 8vw, 6rem);
+        line-height: 0.9;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        animation: fadeUp 0.8s 0.15s ease both;
+      }
+
+      .hero-title span {
+        display: block;
+        color: var(--arena-guajira);
+        font-weight: 300;
+        font-style: italic;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2rem, 5vw, 4rem);
+        letter-spacing: 0.05em;
+      }
+
+      .hero-sub {
+        margin-top: 20px;
+        font-size: 0.75rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.7);
+        animation: fadeUp 0.8s 0.3s ease both;
+      }
+
+      .hero-tags {
+        display: flex;
+        gap: 20px;
+        margin-top: 30px;
+        animation: fadeUp 0.8s 0.45s ease both;
+      }
+
+      .hero-tag { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+      .hero-tag-dot { width: 8px; height: 8px; border-radius: 50%; margin-bottom: 2px; }
+      .hero-tag-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+      .hero-tag-name { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; color: white; }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .coleccion-banner { background: var(--azul-caribe); color: white; padding: 20px 0; overflow: hidden; }
+
+      .ticker-wrap {
+        display: flex;
+        gap: 60px;
+        white-space: nowrap;
+        animation: ticker 20s linear infinite;
+      }
+
+      .ticker-item { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.5); flex-shrink: 0; }
+      .ticker-item.highlight { color: var(--arena-guajira); font-weight: 600; }
+
+      @keyframes ticker {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      .filters-section {
+        padding: 20px 0 10px;
+        position: sticky;
+        top: 0;
+        background: var(--blanco);
+        z-index: 50;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
+        transition: top 0.3s;
+      }
+
+      .cat-filter { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding-bottom: 20px; }
+
+      .btn-cat {
+        background: none;
+        border: 1px solid #ddd;
+        padding: 7px 18px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.25s;
+        border-radius: 0;
+      }
+
+      .btn-cat:hover, .btn-cat.active { background: var(--azul-caribe); color: white; border-color: var(--azul-caribe); }
+
+      .productos-section { padding: 50px 0 80px; }
+
+      .card { border: none; background: none; cursor: pointer; }
+
+      .card-img-container {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--gris-suave);
+        aspect-ratio: 3/4;
+      }
+
+      .card-img-top {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        display: block;
+      }
+
+      .card:hover .card-img-top { transform: scale(1.06); }
+
+      .card-overlay {
+        position: absolute;
+        inset: 0;
+        background: var(--azul-caribe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: 0.4s;
+      }
+
+      .card:hover .card-overlay { opacity: 0.85; }
+
+      .overlay-btn {
+        color: white;
+        border: 1px solid rgba(255,255,255,0.6);
+        padding: 12px 30px;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        font-weight: 600;
+        background: none;
+        cursor: pointer;
+        transform: translateY(10px);
+        transition: transform 0.3s, background 0.2s;
+      }
+
+      .card:hover .overlay-btn { transform: translateY(0); }
+      .overlay-btn:hover { background: white; color: var(--azul-caribe); }
+
+      .sold-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: rgba(0,0,0,0.5);
+        color: white;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 10px;
+      }
+
+      .card-body { padding: 16px 0 0; }
+      .card-coleccion { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--azul-mar); font-weight: 600; margin-bottom: 4px; }
+      .card-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+      .card-price { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: var(--texto); }
+
+      .btn-view-mobile {
+        display: none;
+        background: var(--azul-caribe);
+        color: white;
+        border: none;
+        padding: 10px;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+        width: 100%;
+        margin-top: 10px;
+        cursor: pointer;
+      }
+
+      @media (max-width: 768px) {
+        .btn-view-mobile { display: block; }
+        .card-overlay { display: none; }
+        .hero { height: 65vh; }
+        .modal-col-info { padding: 24px; }
+        .filters-section { top: 65px; }
+      }
+
+      @media (max-width: 576px) { .hero-tags { gap: 14px; } }
+
+      .modal-content { border: none; border-radius: 0; }
+      .modal-img { width: 100%; height: 100%; object-fit: cover; min-height: 350px; }
+      .modal-col-info { padding: 40px 40px 40px 30px; }
+      .modal-coleccion { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--azul-mar); font-weight: 600; margin-bottom: 8px; }
+      .modal-title-product { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.6rem; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 12px; }
+      .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; margin-bottom: 20px; color: var(--texto); }
+      .modal-ficha { font-size: 0.75rem; color: #666; line-height: 1.8; border-top: 1px solid #eee; padding-top: 16px; margin-bottom: 20px; }
+      .tallas-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+
+      .btn-talla {
+        border: 1px solid #ddd;
+        padding: 8px 0;
+        width: 50px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin: 3px;
+        background: none;
+        cursor: pointer;
+        transition: 0.2s;
+        border-radius: 0;
+      }
+
+      .btn-talla:hover { border-color: var(--azul-caribe); }
+      .btn-talla.selected { background: var(--azul-caribe); color: white; border-color: var(--azul-caribe); }
+
+      .form-control {
+        border-radius: 0;
+        border: 1px solid #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.8rem;
+        padding: 11px 14px;
+        box-shadow: none !important;
+        outline: none !important;
+        margin-bottom: 10px;
+      }
+
+      .form-control:focus { border-color: var(--azul-caribe); }
+
+      .btn-confirmar {
+        background: var(--azul-caribe);
+        color: white;
+        border: none;
+        padding: 15px;
+        width: 100%;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 5px;
+      }
+
+      .btn-confirmar:hover { background: var(--naranja-atardecer); }
+
+      .btn-close-modal {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #666;
+        z-index: 10;
+        line-height: 1;
+        padding: 4px;
+      }
+
+      .wa-fixed {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 200;
+        background: #25d366;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+        transition: transform 0.2s;
+        text-decoration: none;
+      }
+
+      .wa-fixed:hover { transform: scale(1.08); }
+
+      #loading-container { padding: 100px 0; }
+
+      .spinner-custom {
+        width: 36px;
+        height: 36px;
+        border: 2px solid #eee;
+        border-top-color: var(--azul-caribe);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 12px;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .empty-state { text-align: center; padding: 80px 20px; color: #aaa; }
+      .empty-state p { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+      .site-footer { background: var(--azul-caribe); color: rgba(255,255,255,0.6); padding: 50px 0 30px; font-size: 0.72rem; letter-spacing: 0.05em; }
+      .footer-brand { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.4rem; letter-spacing: 0.3em; color: white; text-transform: uppercase; display: block; margin-bottom: 6px; }
+      .footer-tagline { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.85rem; color: var(--arena-guajira); }
+      .footer-link { color: rgba(255,255,255,0.6); text-decoration: none; display: block; margin-bottom: 8px; transition: 0.2s; }
+      .footer-link:hover { color: var(--arena-guajira); }
+      .footer-divider { border-color: rgba(255,255,255,0.1); margin: 30px 0 20px; }
+    </style>
+  </head>
+  <body>
+
+    <nav class="navbar" id="mainNav">
+      <div class="container d-flex justify-content-center align-items-center">
+        <div class="navbar-brand-wrap" onclick="irAlInicio()">
+          <img src="https://i.postimg.cc/Cxv2R0nS/Logo.png" alt="Essenza" class="navbar-logo">
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-slide hero-slide-1 active"></div>
+      <div class="hero-slide hero-slide-2"></div>
+      <div class="hero-dots">
+        <button class="hero-dot active" onclick="goToSlide(0)"></button>
+        <button class="hero-dot" onclick="goToSlide(1)"></button>
+      </div>
+      <svg class="hero-waves" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path fill="white" d="M0,64L48,69.3C96,75,192,85,288,80C384,75,480,53,576,48C672,43,768,53,864,58.7C960,64,1056,64,1152,58.7C1248,53,1344,43,1392,37.3L1440,32L1440,120L0,120Z"/>
+      </svg>
+      <div class="container hero-content">
+        <span class="hero-eyebrow">Nueva Colección 2025</span>
+        <h1 class="hero-title">
+          Colección
+          <span>Caribe</span>
+        </h1>
+        <p class="hero-sub">Inspirada en los paisajes del Caribe colombiano</p>
+        <div class="hero-tags">
+          <div class="hero-tag">
+            <div class="hero-tag-dot" style="background:#D4B896"></div>
+            <span class="hero-tag-label">La Guajira</span>
+            <span class="hero-tag-name">Resistencia</span>
+          </div>
+          <div class="hero-tag">
+            <div class="hero-tag-dot" style="background:#C85A1E"></div>
+            <span class="hero-tag-label">Atardeceres</span>
+            <span class="hero-tag-name">Energía</span>
+          </div>
+          <div class="hero-tag">
+            <div class="hero-tag-dot" style="background:#1A5F7A"></div>
+            <span class="hero-tag-label">Mar Caribe</span>
+            <span class="hero-tag-name">Fluidez</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="coleccion-banner">
+      <div class="ticker-wrap" id="ticker">
+        <span class="ticker-item highlight">Colección Caribe 2025</span>
+        <span class="ticker-item">Jersey Pro · $145.000</span>
+        <span class="ticker-item">Pantaloneta Pro · $245.000</span>
+        <span class="ticker-item highlight">Essenza · @essenzabike.co</span>
+        <span class="ticker-item">Uniforme Completo · $390.000</span>
+        <span class="ticker-item">Hecho en Colombia 🇨🇴</span>
+        <span class="ticker-item highlight">Colección Caribe 2025</span>
+        <span class="ticker-item">Jersey Pro · $145.000</span>
+        <span class="ticker-item">Pantaloneta Pro · $245.000</span>
+        <span class="ticker-item highlight">Essenza · @essenzabike.co</span>
+        <span class="ticker-item">Uniforme Completo · $390.000</span>
+        <span class="ticker-item">Hecho en Colombia 🇨🇴</span>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="container">
+        <div id="catContainer" class="cat-filter">
+          <button class="btn-cat active" onclick="filtrarPorCategoria('TODOS', this)">Todos</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="productos-section">
+      <div class="container">
+        <div id="loading-container" class="text-center">
+          <div class="spinner-custom"></div>
+          <p style="font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:#aaa;">Cargando colección</p>
+        </div>
+        <div id="productos" class="row g-3 g-md-4 d-none"></div>
+        <div id="empty-state" class="empty-state d-none">
+          <p>No se encontraron productos</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal fade" id="modalCompra" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content position-relative">
+          <button class="btn-close-modal" onclick="cerrarModal()">✕</button>
+          <div class="row g-0">
+            <div class="col-md-5">
+              <img id="imgModal" src="" class="modal-img" alt="">
+            </div>
+            <div class="col-md-7 modal-col-info">
+              <p class="modal-coleccion" id="modalColeccion">Colección Caribe</p>
+              <h2 class="modal-title-product" id="txtProducto"></h2>
+              <p class="modal-price" id="txtPrecio"></p>
+              <div id="fichaTecnica" class="modal-ficha"></div>
+              <div class="mb-4">
+                <p class="tallas-label">Selecciona tu talla</p>
+                <div id="contenedorTallas"></div>
+                <input type="hidden" id="tallaSeleccionada">
+              </div>
+              <input type="text" id="nombre" class="form-control" placeholder="Tu nombre">
+              <input type="tel" id="telefono" class="form-control" placeholder="Número de WhatsApp">
+              <button class="btn-confirmar" onclick="enviarPedido()">Solicitar por WhatsApp →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <span class="footer-brand">Essenza</span>
+            <span class="footer-tagline">Colección Caribe 2025</span>
+            <p class="mt-3" style="font-size:0.72rem; line-height:1.8;">
+              Ropa de ciclismo de alta competición inspirada en los paisajes del Caribe colombiano.
+            </p>
+          </div>
+          <div class="col-md-4 mb-4">
+            <p style="font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:14px;">Contacto</p>
+            <a href="https://wa.me/573164841421" class="footer-link" target="_blank">📱 316 484 1421</a>
+            <a href="https://instagram.com/essenzabike.co" class="footer-link" target="_blank">📷 @essenzabike.co</a>
+            <a href="https://wa.me/573164841421" class="footer-link" target="_blank">💬 Mauricio Giraldo</a>
+          </div>
+          <div class="col-md-4 mb-4">
+            <p style="font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:14px;">Colección</p>
+            <a href="#" class="footer-link" onclick="filtrarPorCategoria('JERSEY', document.querySelector('[data-cat=JERSEY]')); return false;">Jersey Pro</a>
+            <a href="#" class="footer-link" onclick="filtrarPorCategoria('PANTALONETA', document.querySelector('[data-cat=PANTALONETA]')); return false;">Pantaloneta Pro</a>
+            <a href="#" class="footer-link" onclick="filtrarPorCategoria('UNIFORME', document.querySelector('[data-cat=UNIFORME]')); return false;">Uniforme Completo</a>
+          </div>
+        </div>
+        <hr class="footer-divider">
+        <p style="text-align:center; font-size:0.65rem; letter-spacing:0.1em;">© 2025 Essenza · Hecho con 🤍 en Colombia</p>
+      </div>
+    </footer>
+
+    <a href="https://wa.me/573164841421" class="wa-fixed" target="_blank" title="Escríbenos por WhatsApp">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      var productosBase = [];
+      var catActual = "TODOS";
+      var productoActual = "";
+      var modal = new bootstrap.Modal(document.getElementById('modalCompra'));
+
+      var currentSlide = 0;
+      var slides = document.querySelectorAll('.hero-slide');
+      var dots = document.querySelectorAll('.hero-dot');
+
+      function goToSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        dots[currentSlide].classList.remove('active');
+        currentSlide = n;
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+      }
+
+      function nextSlide() { goToSlide((currentSlide + 1) % slides.length); }
+      setInterval(nextSlide, 5000);
+
+      var navbar = document.getElementById('mainNav');
+      var filtersSection = document.querySelector('.filters-section');
+
+      window.addEventListener('scroll', function() {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+        if (filtersSection) {
+          var filtersTop = filtersSection.getBoundingClientRect().top;
+          if (filtersTop <= 0) {
+            navbar.style.transform = 'translateY(-100%)';
+            navbar.style.transition = 'transform 0.3s ease, box-shadow 0.3s';
+          } else {
+            navbar.style.transform = 'translateY(0)';
+          }
+        }
+      });
+
+      window.onload = function() {
+        google.script.run.withSuccessHandler(inicializar).withFailureHandler(function(e){
+          console.error(e);
+          document.getElementById('loading-container').innerHTML = '<p style="color:#aaa;font-size:0.8rem;letter-spacing:0.1em;">Error al cargar. Recarga la página.</p>';
+        }).getProductos();
+      };
+
+      function inicializar(datos) {
+        productosBase = datos;
+        crearCategorias(datos);
+        renderizar(datos);
+      }
+
+      function crearCategorias(datos) {
+        var cats = ["TODOS"];
+        datos.forEach(f => { if(f[6] && !cats.includes(f[6].toUpperCase())) cats.push(f[6].toUpperCase()); });
+        var cont = document.getElementById('catContainer');
+        cont.innerHTML = '';
+        cats.forEach(c => {
+          cont.innerHTML += `<button class="btn-cat ${c==='TODOS'?'active':''}" data-cat="${c}" onclick="filtrarPorCategoria('${c}', this)">${c}</button>`;
+        });
+      }
+
+      var datosActuales = [];
+
+      function abrirModalIdx(i) {
+        var f = datosActuales[i];
+        if(!f) return;
+        abrirModal(f[0], f[1], f[3]||'', f[4]||'', f[2], f[6]||'');
+      }
+
+      function renderizar(datos) {
+        datosActuales = datos;
+        var contenedor = document.getElementById('productos');
+        var loading = document.getElementById('loading-container');
+        var empty = document.getElementById('empty-state');
+
+        loading.classList.add('d-none');
+
+        if(datos.length === 0) {
+          contenedor.classList.add('d-none');
+          empty.classList.remove('d-none');
+          return;
+        }
+
+        empty.classList.add('d-none');
+        contenedor.classList.remove('d-none');
+        contenedor.innerHTML = '';
+
+        datos.forEach(function(f, i) {
+          var stock = f[5];
+          var agotado = stock !== "" && stock <= 0;
+          var nombre = f[0];
+          var precio = f[1];
+          var img = f[2];
+          var cat = f[6] || '';
+
+          var overlayBtn = agotado
+            ? ''
+            : `<div class="card-overlay"><button class="overlay-btn" onclick="event.stopPropagation();abrirModalIdx(${i})">Ver Producto</button></div>`;
+
+          var badge = agotado ? `<span class="sold-badge">Agotado</span>` : '';
+
+          var mobileBtn = agotado
+            ? `<button class="btn-view-mobile" style="background:#ddd;color:#aaa" disabled>Agotado</button>`
+            : `<button class="btn-view-mobile" onclick="abrirModalIdx(${i})">Ver Producto</button>`;
+
+          contenedor.innerHTML += `
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="card" ${agotado?'':'onclick="abrirModalIdx('+i+')"'}>
+                <div class="card-img-container">
+                  <img src="${img}" class="card-img-top" alt="${nombre}" onerror="this.src='https://via.placeholder.com/450x600/EDE5D8/0A2540?text=ESSENZA'">
+                  ${badge}
+                  ${overlayBtn}
+                </div>
+                <div class="card-body">
+                  <p class="card-coleccion">${cat || 'Colección Caribe'}</p>
+                  <h6 class="card-title">${nombre}</h6>
+                  <p class="card-price">$${precio}</p>
+                  ${mobileBtn}
+                </div>
+              </div>
+            </div>`;
+        });
+      }
+
+      function filtrarPorCategoria(cat, btn) {
+        catActual = cat;
+        document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        filtrarProductos();
+      }
+
+      function filtrarProductos() {
+        var filtrados = productosBase.filter(function(f) {
+          return (catActual === "TODOS" || (f[6]||'').toUpperCase() === catActual);
+        });
+        renderizar(filtrados);
+      }
+
+      function abrirModal(nombre, precio, tallasTexto, ficha, img, cat) {
+        productoActual = nombre;
+        document.getElementById('txtProducto').innerText = nombre;
+        document.getElementById('txtPrecio').innerText = '$' + precio;
+        document.getElementById('imgModal').src = img;
+        document.getElementById('modalColeccion').innerText = cat || 'Colección Caribe';
+        document.getElementById('fichaTecnica').innerHTML = ficha
+          ? '• ' + ficha.replace(/-/g, '<br>• ')
+          : 'Tejido técnico de alta competición · Secado rápido · Corte aerodinámico';
+
+        var contTallas = document.getElementById('contenedorTallas');
+        contTallas.innerHTML = '';
+        document.getElementById('tallaSeleccionada').value = '';
+        String(tallasTexto).split(',').forEach(function(t) {
+          if(t.trim()) contTallas.innerHTML += `<button class="btn-talla" onclick="selectTalla(this,'${t.trim()}')">${t.trim()}</button>`;
+        });
+        modal.show();
+      }
+
+      function cerrarModal() { modal.hide(); }
+
+      function selectTalla(btn, talla) {
+        document.querySelectorAll('.btn-talla').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('tallaSeleccionada').value = talla;
+      }
+
+      function enviarPedido() {
+        var talla = document.getElementById('tallaSeleccionada').value;
+        var nombre = document.getElementById('nombre').value.trim();
+        var telefono = document.getElementById('telefono').value.trim();
+        if(!talla) return alert("Por favor selecciona una talla");
+        if(!nombre || !telefono) return alert("Por favor completa tu nombre y WhatsApp");
+        var msg = encodeURIComponent("¡Hola Essenza! Me interesa el: " + productoActual + " en Talla: " + talla + "\nMi nombre es " + nombre);
+        google.script.run.withSuccessHandler(function() {
+          window.open("https://wa.me/573164841421?text=" + msg, '_blank');
+          modal.hide();
+        }).procesarCompra({ producto: productoActual, talla: talla, nombre: telefono });
+      }
+
+      function irAlInicio() {
+        catActual = "TODOS";
+        document.querySelectorAll('.btn-cat').forEach(b => {
+          b.classList.remove('active');
+          if(b.getAttribute('data-cat') === 'TODOS') b.classList.add('active');
+        });
+        renderizar(productosBase);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    </script>
+  </body>
+</html>
